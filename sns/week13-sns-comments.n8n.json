@@ -1,0 +1,129 @@
+{
+  "name": "Week 13 · SNS 댓글 분류와 답글 초안",
+  "id": "w13snsDraftFlow1",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d5520a1c-28f6-502a-9959-6f6884586f93",
+      "name": "수동 실행",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const comments = [\n  { platform: \"youtube\", comment_id: \"yt-01\", text: \"작업 포트폴리오는 어디서 볼 수 있나요?\" },\n  { platform: \"youtube\", comment_id: \"yt-02\", text: \"이 쇼츠 파이프라인 소스 코드 링크 있나요?\" },\n  { platform: \"youtube\", comment_id: \"yt-03\", text: \"가로 영상은 어떤 제작 과정으로 세로 쇼츠가 되나요?\" },\n  { platform: \"youtube\", comment_id: \"yt-04\", text: \"포트폴리오 링크와 소스 코드 링크 둘 다 부탁해요.\" },\n  { platform: \"youtube\", comment_id: \"yt-05\", text: \"자막이 밀려요. 포트폴리오 링크도 알려 주세요.\" },\n  { platform: \"instagram\", comment_id: \"ig-01\", text: \"그거 좀 알려주세요.\" },\n  { platform: \"instagram\", comment_id: \"ig-02\", text: \"홍보 링크 https://example.invalid/ 를 확인해 주세요.\" },\n  { platform: \"youtube\", comment_id: \"yt-01\", text: \"  작업 포트폴리오는 어디서   볼 수 있나요? \" },\n  { platform: \"instagram\", comment_id: \"yt-01\", text: \"작업 포트폴리오는 어디서 볼 수 있나요?\" },\n  { platform: \"youtube\", comment_id: \"yt-06\", text: \"코드 링크 있나요?\" },\n  { platform: \"youtube\", comment_id: \"yt-06\", text: \"코드 링크에 개인정보가 보이는 것 같아요.\" },\n  { platform: \"instagram\", comment_id: \"ig-03\", text: \"   \" },\n  { platform: \"youtube\", comment_id: \"yt-07\", text: \"권리 문제를 신고합니다.\" },\n];\nreturn comments.map(comment => ({ json: comment }));"
+      },
+      "id": "8f0764b0-e70b-54fd-8ebc-bff41acfa04d",
+      "name": "예시 댓글 입력",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $input.all();\nconst byId = new Map();\nconst stats = {\n  input_rows: rows.length,\n  unique_comments: 0,\n  duplicate_rows: 0,\n  conflicting_rows: 0,\n  invalid_rows: 0,\n};\n\nfor (const { json: row } of rows) {\n  const platform = typeof row.platform === \"string\" ? row.platform.trim().toLowerCase() : \"\";\n  const id = typeof row.comment_id === \"string\" ? row.comment_id.trim() : \"\";\n  const text = typeof row.text === \"string\" ? row.text.normalize(\"NFKC\").replace(/\\s+/gu, \" \").trim() : \"\";\n  if (![\"youtube\", \"instagram\"].includes(platform) || !/^[a-zA-Z0-9_-]{1,120}$/.test(id) || !text || text.length > 2000) {\n    stats.invalid_rows++;\n    continue;\n  }\n\n  const key = platform + \":\" + id;\n  const previous = byId.get(key);\n  if (!previous) {\n    byId.set(key, { platform, comment_id: id, texts: [text] });\n  } else if (previous.texts.includes(text)) {\n    stats.duplicate_rows++;\n  } else {\n    previous.texts.push(text);\n    stats.conflicting_rows++;\n  }\n}\n\nstats.unique_comments = byId.size;\nreturn [{ json: { stats, comments: Array.from(byId.values()) } }];"
+      },
+      "id": "7e6aab9a-4622-5384-b344-d8b9b096a36f",
+      "name": "입력 정리 및 중복 제거",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const { stats, comments } = $input.first().json;\nconst faq = [\n  { id: \"portfolio\", topic: /포트폴리오|작품집/u, question: /링크|주소|어디|볼\\s*수|공유|보는\\s*법/u },\n  { id: \"source_code\", topic: /소스\\s*코드|코드|깃허브|github|저장소|레포/iu, question: /링크|주소|어디|볼\\s*수|공유|받을\\s*수/u },\n  { id: \"production\", topic: /제작\\s*과정|편집\\s*방식|크롭|가로\\s*영상|세로\\s*쇼츠/u, question: /과정|어떻게|어떤|방식|크롭|만드/u },\n];\n\nfunction disposition(comment) {\n  if (comment.texts.length > 1) {\n    return { queue: \"review\", reason: \"conflicting_comment_id\" };\n  }\n\n  const text = comment.texts[0];\n  if (/신고|개인\\s*정보|저작권|권리\\s*문제|삭제\\s*요청|환불|오류|안\\s*돼|안\\s*되|밀려|불만|문제/u.test(text)) {\n    return { queue: \"review\", reason: \"issue_or_complaint\" };\n  }\n  if (/https?:\\/\\/|www\\.|홍보/u.test(text)) {\n    return { queue: \"review\", reason: \"promotion_or_external_link\" };\n  }\n\n  const matches = faq.filter(rule => rule.topic.test(text) && rule.question.test(text));\n  if (matches.length === 1) {\n    return { queue: \"draft\", reason: matches[0].id };\n  }\n  return { queue: \"review\", reason: matches.length ? \"multiple_intents\" : \"needs_context\" };\n}\n\nconst classified = comments.map(comment => ({ ...comment, ...disposition(comment) }));\nreturn [{ json: { stats, classified } }];"
+      },
+      "id": "8499bbb9-5aeb-5d4c-9148-e5cb02b51335",
+      "name": "댓글 분류",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const { stats, classified } = $input.first().json;\nconst templates = {\n  portfolio: {\n    reply: \"작품과 제작 과정은 포트폴리오에서 보실 수 있어요. 쇼츠 실습은 과제 메뉴의 Week 13에 정리했습니다.\",\n    resource_url: \"https://showreel-eight.vercel.app/#coursework/week13\",\n  },\n  source_code: {\n    reply: \"이 쇼츠 파이프라인의 소스 코드와 실행 방법을 GitHub에 정리했습니다. 데모 영상과 검수 파일도 함께 확인하실 수 있어요.\",\n    resource_url: \"https://github.com/JohnnyHe99/week13-youtube-shorts\",\n  },\n  production: {\n    reply: \"가로 영상의 움직임을 분석해 세로 크롭 위치를 정한 뒤, 편집 계획에 맞춰 자막과 내레이션을 합치고 출력 영상을 검수했습니다.\",\n    resource_url: \"https://github.com/JohnnyHe99/week13-youtube-shorts#제작-과정\",\n  },\n};\nconst reviewReasons = {\n  conflicting_comment_id: \"같은 댓글 ID에 다른 내용이 들어왔습니다. 원본 확인이 필요합니다.\",\n  issue_or_complaint: \"문제 제기나 불만이 들어왔습니다. 담당자가 내용을 확인합니다.\",\n  promotion_or_external_link: \"외부 링크나 홍보가 포함돼 있습니다.\",\n  multiple_intents: \"한 댓글에서 여러 질문을 했습니다. 답변 범위를 확인합니다.\",\n  needs_context: \"문맥이 부족해 답변을 정할 수 없습니다.\",\n};\n\nconst replyDrafts = [];\nconst reviewQueue = [];\nfor (const { platform, comment_id, texts, queue, reason } of classified) {\n  if (queue === \"draft\") {\n    replyDrafts.push({\n      platform,\n      comment_id,\n      comment_text: texts[0],\n      topic: reason,\n      ...templates[reason],\n      status: \"draft_pending_approval\",\n    });\n  } else {\n    reviewQueue.push({\n      platform,\n      comment_id,\n      observed_texts: texts,\n      reason,\n      review_note: reviewReasons[reason],\n      status: \"needs_human_review\",\n    });\n  }\n}\n\nreturn [{\n  json: {\n    mode: \"synthetic_local_draft\",\n    summary: {\n      ...stats,\n      reply_drafts: replyDrafts.length,\n      needs_human_review: reviewQueue.length,\n      published_replies: 0,\n    },\n    reply_drafts: replyDrafts,\n    review_queue: reviewQueue,\n  },\n}];"
+      },
+      "id": "57f5bc80-524b-5083-9122-5b07977496cb",
+      "name": "답글 초안과 검토 대기열",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "수동 실행": {
+      "main": [
+        [
+          {
+            "node": "예시 댓글 입력",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "예시 댓글 입력": {
+      "main": [
+        [
+          {
+            "node": "입력 정리 및 중복 제거",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "입력 정리 및 중복 제거": {
+      "main": [
+        [
+          {
+            "node": "댓글 분류",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "댓글 분류": {
+      "main": [
+        [
+          {
+            "node": "답글 초안과 검토 대기열",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

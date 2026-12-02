@@ -35,6 +35,12 @@ python3 -m shorts_pipeline --source my-horizontal-video.mp4 --brief brief.json -
 
 시연 영상은 1080×1920, 24fps입니다. 제작 도중 외부 영상과 음악을 다운로드하지 않았습니다. QA 보고서에는 디코딩, 코덱, 재생 길이, 무음 검사가 포함됩니다. 발음, 억양, 장면별 자막의 의미는 시청자가 직접 확인합니다.
 
+## Week 13 보완 작업
+
+- [같은 장면의 가로·세로 비교](demo/feedback/README.md)에서 원본 00:04.875와 완성 쇼츠 00:12.833의 동일 프레임을 나란히 확인할 수 있습니다.
+- [n8n SNS 댓글 자동화](sns/README.md)는 합성 댓글의 중복을 제거하고, 반복 질문의 답글 초안과 사람이 볼 검토 목록을 만듭니다.
+- [원본 광고 장면과 새 촬영 지시문 비교](https://github.com/JohnnyHe99/week12-ad-reference-poc/blob/main/WEEK14.md#레퍼런스와-새-연출-비교)는 개인 프로젝트의 검수 기록에 정리했습니다.
+
 ## 개인 포트폴리오
 
 로컬 작품집에서 `/#coursework/week13`로 접근할 수 있습니다. 영상과 썸네일은 `public/coursework/week13/`에 배치합니다.
@@ -42,5 +48,6 @@ python3 -m shorts_pipeline --source my-horizontal-video.mp4 --brief brief.json -
 ## 자료
 
 - [Week 13 Canvas 과제 공지](https://canvas.skku.edu/courses/80378/discussion_topics/663178)
+- [11월 22일 분반 과제 안내](https://canvas.skku.edu/courses/80378/discussion_topics/664095) · [n8n 댓글 자동화 강의](https://canvas.skku.edu/courses/80378/modules/items/5948256)
 - [영상 편집 및 최종 검수 안내](https://incredible-rifle-a41.notion.site/Week3-ClaudeCode-4cca16a06d274faca941eebd2f9668e1)
 - [Claude Code 프로젝트 서브에이전트 문서](https://code.claude.com/docs/en/sub-agents)

@@ -1,0 +1,125 @@
+{
+  "n8n_version": "2.50.6",
+  "status": "success",
+  "executed_nodes": [
+    "수동 실행",
+    "예시 댓글 입력",
+    "입력 정리 및 중복 제거",
+    "댓글 분류",
+    "답글 초안과 검토 대기열"
+  ],
+  "output": {
+    "mode": "synthetic_local_draft",
+    "summary": {
+      "input_rows": 13,
+      "unique_comments": 10,
+      "duplicate_rows": 1,
+      "conflicting_rows": 1,
+      "invalid_rows": 1,
+      "reply_drafts": 4,
+      "needs_human_review": 6,
+      "published_replies": 0
+    },
+    "reply_drafts": [
+      {
+        "platform": "youtube",
+        "comment_id": "yt-01",
+        "comment_text": "작업 포트폴리오는 어디서 볼 수 있나요?",
+        "topic": "portfolio",
+        "reply": "작품과 제작 과정은 포트폴리오에서 보실 수 있어요. 쇼츠 실습은 과제 메뉴의 Week 13에 정리했습니다.",
+        "resource_url": "https://showreel-eight.vercel.app/#coursework/week13",
+        "status": "draft_pending_approval"
+      },
+      {
+        "platform": "youtube",
+        "comment_id": "yt-02",
+        "comment_text": "이 쇼츠 파이프라인 소스 코드 링크 있나요?",
+        "topic": "source_code",
+        "reply": "이 쇼츠 파이프라인의 소스 코드와 실행 방법을 GitHub에 정리했습니다. 데모 영상과 검수 파일도 함께 확인하실 수 있어요.",
+        "resource_url": "https://github.com/JohnnyHe99/week13-youtube-shorts",
+        "status": "draft_pending_approval"
+      },
+      {
+        "platform": "youtube",
+        "comment_id": "yt-03",
+        "comment_text": "가로 영상은 어떤 제작 과정으로 세로 쇼츠가 되나요?",
+        "topic": "production",
+        "reply": "가로 영상의 움직임을 분석해 세로 크롭 위치를 정한 뒤, 편집 계획에 맞춰 자막과 내레이션을 합치고 출력 영상을 검수했습니다.",
+        "resource_url": "https://github.com/JohnnyHe99/week13-youtube-shorts#제작-과정",
+        "status": "draft_pending_approval"
+      },
+      {
+        "platform": "instagram",
+        "comment_id": "yt-01",
+        "comment_text": "작업 포트폴리오는 어디서 볼 수 있나요?",
+        "topic": "portfolio",
+        "reply": "작품과 제작 과정은 포트폴리오에서 보실 수 있어요. 쇼츠 실습은 과제 메뉴의 Week 13에 정리했습니다.",
+        "resource_url": "https://showreel-eight.vercel.app/#coursework/week13",
+        "status": "draft_pending_approval"
+      }
+    ],
+    "review_queue": [
+      {
+        "platform": "youtube",
+        "comment_id": "yt-04",
+        "observed_texts": [
+          "포트폴리오 링크와 소스 코드 링크 둘 다 부탁해요."
+        ],
+        "reason": "multiple_intents",
+        "review_note": "한 댓글에서 여러 질문을 했습니다. 답변 범위를 확인합니다.",
+        "status": "needs_human_review"
+      },
+      {
+        "platform": "youtube",
+        "comment_id": "yt-05",
+        "observed_texts": [
+          "자막이 밀려요. 포트폴리오 링크도 알려 주세요."
+        ],
+        "reason": "issue_or_complaint",
+        "review_note": "문제 제기나 불만이 들어왔습니다. 담당자가 내용을 확인합니다.",
+        "status": "needs_human_review"
+      },
+      {
+        "platform": "instagram",
+        "comment_id": "ig-01",
+        "observed_texts": [
+          "그거 좀 알려주세요."
+        ],
+        "reason": "needs_context",
+        "review_note": "문맥이 부족해 답변을 정할 수 없습니다.",
+        "status": "needs_human_review"
+      },
+      {
+        "platform": "instagram",
+        "comment_id": "ig-02",
+        "observed_texts": [
+          "홍보 링크 https://example.invalid/ 를 확인해 주세요."
+        ],
+        "reason": "promotion_or_external_link",
+        "review_note": "외부 링크나 홍보가 포함돼 있습니다.",
+        "status": "needs_human_review"
+      },
+      {
+        "platform": "youtube",
+        "comment_id": "yt-06",
+        "observed_texts": [
+          "코드 링크 있나요?",
+          "코드 링크에 개인정보가 보이는 것 같아요."
+        ],
+        "reason": "conflicting_comment_id",
+        "review_note": "같은 댓글 ID에 다른 내용이 들어왔습니다. 원본 확인이 필요합니다.",
+        "status": "needs_human_review"
+      },
+      {
+        "platform": "youtube",
+        "comment_id": "yt-07",
+        "observed_texts": [
+          "권리 문제를 신고합니다."
+        ],
+        "reason": "issue_or_complaint",
+        "review_note": "문제 제기나 불만이 들어왔습니다. 담당자가 내용을 확인합니다.",
+        "status": "needs_human_review"
+      }
+    ]
+  }
+}
